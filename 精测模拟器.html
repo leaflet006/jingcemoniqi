@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三国杀十周年·精测元宝模拟器 V6.1</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-panel: #151520;
+            --bg-card: #1e1e2a;
+            --gold: #d4af37;
+            --gold-light: #f4d03f;
+            --gold-dark: #8a7020;
+            --red: #c41e3a;
+            --red-dark: #8b0000;
+            --blue: #1e90ff;
+            --green: #22c55e;
+            --purple: #a855f7;
+            --text-main: #ffffff;
+            --text-sub: #888899;
+            --border: #2a2a3a;
+            --sss: #ff4444;
+            --ss: #ff8800;
+            --s: #4488ff;
+            --a: #22c55e;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #151520 50%, #0a0a0f 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(to bottom, #1a1a2a, #0a0a0f);
+            padding: 15px 25px;
+            border-bottom: 2px solid var(--gold);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(212, 175, 55, 0.3);
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--gold);
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.6);
+        }
+        .resource-box {
+            display: flex;
+            gap: 12px;
+            font-size: 13px;
+            flex-wrap: wrap;
+        }
+        .res-item {
+            background: linear-gradient(135deg, #1a1a2a, #0a0a0f);
+            padding: 8px 15px;
+            border: 1px solid var(--gold-dark);
+            border-radius: 6px;
+            color: var(--gold);
+            font-weight: bold;
+            min-width: 90px;
+            text-align: center;
+            box-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
+        }
+        .res-item span { color: #fff; }
+        .nav {
+            display: flex;
+            flex-wrap: wrap;
+            background: #1a1a2a;
+            padding: 12px;
+            justify-content: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-btn {
+            background: linear-gradient(135deg, #1e1e2a, #151520);
+            border: 1px solid var(--border);
+            color: var(--text-sub);
+            padding: 12px 20px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .nav-btn:hover {
+            background: linear-gradient(135deg, #2a2a3a, #1e1e2a);
+            color: #fff;
+            border-color: var(--gold);
+            transform: translateY(-2px);
+        }
+        .nav-btn.active {
+            background: linear-gradient(135deg, var(--red), var(--red-dark));
+            border-color: var(--gold);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(196, 30, 58, 0.6);
+        }
+        .container {
+            padding: 25px;
+            max-width: 1500px;
+            margin: 0 auto;
+            min-height: 60vh;
+        }
+        .panel {
+            display: none;
+            background: linear-gradient(135deg, var(--bg-panel), var(--bg-dark));
+            border: 1px solid var(--border);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.6);
+            animation: fadeIn 0.3s;
+        }
+        .panel.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h2 {
+            color: var(--gold);
+            border-bottom: 2px solid var(--gold-dark);
+            padding-bottom: 15px;
+            margin-top: 0;
+            font-size: 22px;
+        }
+        h3 {
+            color: #fff;
+            font-size: 16px;
+            margin: 25px 0 15px 0;
+            border-left: 4px solid var(--gold);
+            padding-left: 15px;
+            background: linear-gradient(to right, rgba(212, 175, 55, 0.15), transparent);
+            padding: 10px 15px;
+        }
+        .action-btn {
+            background: linear-gradient(135deg, var(--red), var(--red-dark));
+            color: white;
+            border: 1px solid #ff4444;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 8px;
+            transition: all 0.2s;
+        }
+        .action-btn:hover {
+            filter: brightness(1.2);
+            transform: scale(1.05);
+        }
+        .action-btn.gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            border-color: var(--gold-light);
+            color: #000;
+        }
+        .action-btn.green {
+            background: linear-gradient(135deg, var(--green), #16a34a);
+            border-color: #22c55e;
+        }
+        .action-btn.blue {
+            background: linear-gradient(135deg, var(--blue), #0066cc);
+            border-color: #0088ff;
+        }
+        .grid-box {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .card {
+            background: linear-gradient(135deg, var(--bg-card), #151520);
+            border: 1px solid var(--border);
+            padding: 18px;
+            text-align: center;
+            border-radius: 10px;
+            position: relative;
+            transition: all 0.2s;
+        }
+        .card:hover {
+            border-color: var(--gold);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+        .card.owned {
+            border-color: var(--gold);
+            background: linear-gradient(135deg, #2a2a20, #1a1a15);
+        }
+        .card.owned::after {
+            content: '✅';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 16px;
+        }
+        .card.sss { border-color: var(--sss); box-shadow: 0 0 10px rgba(255, 68, 68, 0.3); }
+        .card.ss { border-color: var(--ss); box-shadow: 0 0 10px rgba(255, 136, 0, 0.3); }
+        .card.s { border-color: var(--s); box-shadow: 0 0 10px rgba(68, 136, 255, 0.3); }
+        .card.a { border-color: var(--a); }
+        .card-name { font-weight: bold; margin-bottom: 10px; color: #fff; font-size: 14px; }
+        .card-price { color: var(--gold); font-size: 12px; margin-top: 8px; }
+        .card-type { color: var(--text-sub); font-size: 11px; margin-top: 5px; }
+        .card-rank {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+        .card-rank.sss { background: var(--sss); color: #fff; }
+        .card-rank.ss { background: var(--ss); color: #000; }
+        .card-rank.s { background: var(--s); color: #fff; }
+        .card-rank.a { background: var(--a); color: #000; }
+        .log-box {
+            background: #000;
+            color: #0f0;
+            font-family: "Consolas", monospace;
+            height: 120px;
+            overflow-y: scroll;
+            padding: 12px;
+            margin-top: 20px;
+            border: 1px solid var(--border);
+            font-size: 12px;
+            border-radius: 8px;
+        }
+        /* 弹窗 - 点击任意位置关闭 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        .modal-content {
+            background: linear-gradient(135deg, #2a2a3a, #1a1a2a);
+            border: 2px solid var(--gold);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 0 80px rgba(212, 175, 55, 0.7);
+            max-width: 900px;
+            width: 95%;
+            max-height: 85vh;
+            overflow-y: auto;
+            text-align: center;
+            animation: modalPop 0.3s;
+        }
+        @keyframes modalPop {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .modal-title {
+            color: var(--gold);
+            font-size: 26px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--gold-dark);
+            padding-bottom: 20px;
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+        }
+        .reward-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            max-height: 55vh;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .reward-item {
+            background: linear-gradient(135deg, #1a1a2a, #0a0a0f);
+            border: 2px solid var(--gold);
+            padding: 25px;
+            border-radius: 12px;
+            min-width: 150px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        .reward-item:hover {
+            transform: scale(1.1);
+        }
+        .reward-item.legendary {
+            border-color: var(--sss);
+            box-shadow: 0 0 35px rgba(255, 68, 68, 0.9);
+            animation: glow 2s infinite;
+        }
+        .reward-item.epic {
+            border-color: var(--ss);
+            box-shadow: 0 0 25px rgba(255, 136, 0, 0.8);
+        }
+        @keyframes glow {
+            0% { box-shadow: 0 0 20px rgba(255, 68, 68, 0.6); }
+            50% { box-shadow: 0 0 40px rgba(255, 68, 68, 1); }
+            100% { box-shadow: 0 0 20px rgba(255, 68, 68, 0.6); }
+        }
+        .reward-name { color: #fff; font-weight: bold; font-size: 17px; margin-bottom: 10px; }
+        .reward-type { color: var(--text-sub); font-size: 13px; margin-bottom: 10px; }
+        .reward-quantity { color: var(--gold); font-size: 15px; font-weight: bold; }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            border-bottom: 1px dashed var(--border);
+            padding-bottom: 12px;
+            font-size: 15px;
+        }
+        .stat-label { color: var(--text-sub); }
+        .stat-val { color: var(--gold); font-weight: bold; }
+        .tag {
+            display: inline-block;
+            padding: 6px 15px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 4px;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        .tag:hover, .tag.active {
+            background: var(--gold);
+            color: #000;
+            border-color: var(--gold);
+        }
+        .filter-section {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border);
+        }
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .filter-label {
+            color: var(--gold);
+            font-weight: bold;
+            min-width: 70px;
+        }
+        .progress-bar {
+            width: 100%;
+            background: #333;
+            height: 25px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 15px 0;
+            border: 1px solid var(--border);
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--red), var(--gold));
+            width: 0%;
+            transition: width 0.5s;
+        }
+        .input-box {
+            background: #1a1a2a;
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            width: 200px;
+        }
+        .input-box:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 4px; }
+        ::-webkit-scrollbar-track { background: #1a1a2a; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">🎮 三国杀十周年·精测模拟器 V6.1</div>
+    <div class="resource-box">
+        <div class="res-item">💰 元宝：<span id="res-yb">0</span></div>
+        <div class="res-item">🪙 银两：<span id="res-sl">0</span></div>
+        <div class="res-item">💎 宝玉：<span id="res-by">0</span></div>
+        <div class="res-item">🎴 武将：<span id="res-general">0</span></div>
+        <div class="res-item">👘 皮肤：<span id="res-skin">0</span></div>
+        <div class="res-item">🏆 官阶：<span id="res-rank">平民</span></div>
+        <div class="res-item">🎒 背包：<span id="res-bag">0</span></div>
+    </div>
+    <button class="action-btn gold" onclick="showSettlement()">📊 结算报告</button>
+</div>
+
+<div class="nav" id="nav-container"></div>
+<div class="container" id="main-container"></div>
+<div class="container" style="padding-top:0;">
+    <div class="log-box" id="game-log"></div>
+</div>
+
+<!-- 奖励弹窗 - 点击任意位置关闭 -->
+<div class="modal" id="reward-modal" onclick="closeAnyModal('reward-modal')">
+    <div class="modal-content">
+        <div class="modal-title">🎉 恭喜获得</div>
+        <div class="reward-grid" id="reward-grid"></div>
+        <div style="color:var(--text-sub);font-size:13px;margin-top:20px;">💡 点击任意位置关闭</div>
+    </div>
+</div>
+
+<!-- 夺宝弹窗 -->
+<div class="modal" id="treasure-modal" onclick="closeAnyModal('treasure-modal')">
+    <div class="modal-content">
+        <div class="modal-title">💎 珍宝夺宝</div>
+        <div style="margin:25px 0;">
+            <button class="action-btn" onclick="spinWheel(1)">夺宝 1 次 (500 元宝)</button>
+            <button class="action-btn gold" onclick="spinWheel(5)">夺宝 5 次 (2500 元宝)</button>
+        </div>
+        <div style="color:var(--text-sub);font-size:13px;">💡 点击任意位置关闭</div>
+    </div>
+</div>
+
+<!-- 结算弹窗 -->
+<div class="modal" id="settlement-modal" onclick="closeAnyModal('settlement-modal')">
+    <div class="modal-content">
+        <div class="modal-title">📊 精测对局结算报告</div>
+        <div class="stat-row"><span class="stat-label">累计充值 (元)：</span><span class="stat-val" id="settle-recharge">0</span></div>
+        <div class="stat-row"><span class="stat-label">累计元宝：</span><span class="stat-val" id="settle-recharge-yb">0</span></div>
+        <div class="stat-row"><span class="stat-label">消耗元宝：</span><span class="stat-val" id="settle-spend">0</span></div>
+        <div class="stat-row"><span class="stat-label">在线时长：</span><span class="stat-val" id="settle-time">0 分钟</span></div>
+        <div class="stat-row"><span class="stat-label">武将数：</span><span class="stat-val" id="settle-generals">0</span></div>
+        <div class="stat-row"><span class="stat-label">皮肤数：</span><span class="stat-val" id="settle-skins">0</span></div>
+        <div class="stat-row"><span class="stat-label">收集率：</span><span class="stat-val" id="settle-rate">0%</span></div>
+        <div class="stat-row"><span class="stat-label">官阶：</span><span class="stat-val" id="settle-rank">平民</span></div>
+        <div class="stat-row"><span class="stat-label">帅点：</span><span class="stat-val" id="settle-shuai">0</span></div>
+        <div class="stat-row"><span class="stat-label">欧气：</span><span class="stat-val" id="settle-luck">正常</span></div>
+        <div class="stat-row"><span class="stat-label">祈福次数：</span><span class="stat-val" id="settle-bless">0</span></div>
+        <div class="stat-row"><span class="stat-label">纳贤次数：</span><span class="stat-val" id="settle-naxian">0</span></div>
+        <div class="stat-row"><span class="stat-label">宝玉数：</span><span class="stat-val" id="settle-baoyu">0</span></div>
+        <div style="margin-top:30px;">
+            <button class="action-btn gold" onclick="closeAnyModal('settlement-modal')">关闭</button>
+            <button class="action-btn" onclick="resetData()">🔄 重置数据</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ================= 400+ 武将数据 =================
+    const ALL_GENERALS = [
+        // 谋系列 (25)
+        {name:"谋司马懿", quality:"SS", faction:"魏", gender:"男", price: 300000},
+        {name:"谋郭嘉", quality:"SS", faction:"魏", gender:"男", price: 300000},
+        {name:"谋荀彧", quality:"SS", faction:"魏", gender:"男", price: 300000},
+        {name:"谋贾诩", quality:"SS", faction:"群", gender:"男", price: 300000},
+        {name:"谋周瑜", quality:"SS", faction:"吴", gender:"男", price: 300000},
+        {name:"谋陆逊", quality:"SS", faction:"吴", gender:"男", price: 300000},
+        {name:"谋鲁肃", quality:"SS", faction:"吴", gender:"男", price: 300000},
+        {name:"谋吕蒙", quality:"SS", faction:"吴", gender:"男", price: 300000},
+        {name:"谋姜维", quality:"SS", faction:"蜀", gender:"男", price: 300000},
+        {name:"谋庞统", quality:"SS", faction:"蜀", gender:"男", price: 300000},
+        {name:"谋诸葛亮", quality:"SS", faction:"蜀", gender:"男", price: 300000},
+        {name:"谋邓艾", quality:"SS", faction:"魏", gender:"男", price: 300000},
+        {name:"谋许攸", quality:"SS", faction:"魏", gender:"男", price: 300000},
+        {name:"谋沮授", quality:"SS", faction:"群", gender:"男", price: 300000},
+        {name:"谋曹洪", quality:"SS", faction:"魏", gender:"男", price: 300000},
+        {name:"谋曹操", quality:"SS", faction:"魏", gender:"男", price: 500000},
+        {name:"谋刘备", quality:"SS", faction:"蜀", gender:"男", price: 500000},
+        {name:"谋孙权", quality:"SS", faction:"吴", gender:"男", price: 500000},
+        {name:"谋吕布", quality:"SS", faction:"群", gender:"男", price: 500000},
+        {name:"谋貂蝉", quality:"SS", faction:"群", gender:"女", price: 300000},
+        {name:"谋关羽", quality:"SS", faction:"蜀", gender:"男", price: 500000},
+        {name:"谋张飞", quality:"SS", faction:"蜀", gender:"男", price: 300000},
+        {name:"谋赵云", quality:"SS", faction:"蜀", gender:"男", price: 300000},
+        {name:"谋马超", quality:"SS", faction:"蜀", gender:"男", price: 300000},
+        {name:"谋黄忠", quality:"SS", faction:"蜀", gender:"男", price: 300000},
+        
+        // 威系列 (20)
+        {name:"威孙策", quality:"SSS", faction:"吴", gender:"男", price: 800000},
+        {name:"威孙尚香", quality:"SSS", faction:"吴", gender:"女", price: 800000},
+        {name:"威吕布", quality:"SSS", faction:"群", gender:"男", price: 1000000},
+        {name:"威曹操", quality:"SSS", faction:"魏", gender:"男", price: 1000000},
+        {name:"威刘备", quality:"SSS", faction:"蜀", gender:"男", price: 1000000},
+        {name:"威孙权", quality:"SSS", faction:"吴", gender:"男", price: 800000},
+        {name:"威关羽", quality:"SSS", faction:"蜀", gender:"男", price: 800000},
+        {name:"威张飞", quality:"SSS", faction:"蜀", gender:"男", price: 600000},
+        {name:"威赵云", quality:"SSS", faction:"蜀", gender:"男", price: 600000},
+        {name:"威马超", quality:"SSS", faction:"蜀", gender:"男", price: 600000},
+        {name:"威黄忠", quality:"SSS", faction:"蜀", gender:"男", price: 600000},
+        {name:"威诸葛亮", quality:"SSS", faction:"蜀", gender:"男", price: 800000},
+        {name:"威司马懿", quality:"SSS", faction:"魏", gender:"男", price: 800000},
+        {name:"威郭嘉", quality:"SSS", faction:"魏", gender:"男", price: 600000},
+        {name:"威荀彧", quality:"SSS", faction:"魏", gender:"男", price: 600000},
+        {name:"威周瑜", quality:"SSS", faction:"吴", gender:"男", price: 800000},
+        {name:"威陆逊", quality:"SSS", faction:"吴", gender:"男", price: 800000},
+        {name:"威吕蒙", quality:"SSS", faction:"吴", gender:"男", price: 600000},
+        {name:"威甘宁", quality:"SSS", faction:"吴", gender:"男", price: 600000},
+        {name:"威太史慈", quality:"SSS", faction:"吴", gender:"男", price: 600000},
+        
+        // 武系列 (5)
+        {name:"武关羽", quality:"SSS", faction:"蜀", gender:"男", price: 1000000},
+        {name:"武诸葛亮", quality:"SSS", faction:"蜀", gender:"男", price: 1000000},
+        {name:"武陆抗", quality:"SSS", faction:"吴", gender:"男", price: 800000},
+        {name:"武陆逊", quality:"SSS", faction:"吴", gender:"男", price: 800000},
+        {name:"武皇甫嵩", quality:"SSS", faction:"群", gender:"男", price: 800000},
+        
+        // 神系列 (30)
+        {name:"神曹操", quality:"SSS", faction:"神", gender:"男", price: 1000000},
+        {name:"神关羽", quality:"SSS", faction:"神", gender:"男", price: 1000000},
+        {name:"神张飞", quality:"SSS", faction:"神", gender:"男", price: 800000},
+        {name:"神赵云", quality:"SSS", faction:"神", gender:"男", price: 1000000},
+        {name:"神吕布", quality:"SSS", faction:"神", gender:"男", price: 1200000},
+        {name:"神马超", quality:"SSS", faction:"神", gender:"男", price: 800000},
+        {name:"神黄忠", quality:"SSS", faction:"神", gender:"男", price: 800000},
+        {name:"神诸葛亮", quality:"SSS", faction:"神", gender:"男", price: 1200000},
+        {name:"神周瑜", quality:"SSS", faction:"神", gender:"男", price: 1000000},
+        {name:"神陆逊", quality:"SSS", faction:"神", gender:"男", price: 1000000},
+        {name:"神司马懿", quality:"SSS", faction:"神", gender:"男", price: 1000000},
+        {name:"神郭嘉", quality:"SSS", faction:"神", gender:"男", price: 1000000},
+        {name:"神荀彧", quality:"SSS", faction:"神", gender:"男", price: 1000000},
+        {name:"神太史慈", quality:"SSS", faction:"神", gender:"男", price: 800000},
+        {name:"神甘宁", quality:"SSS", faction:"神", gender:"男", price: 800000},
+        {name:"神吕蒙", quality:"SSS", faction:"神", gender:"男", price: 800000},
+        {name:"神张角", quality:"SSS", faction:"神", gender:"男", price: 800000},
+        {name:"神华佗", quality:"SSS", faction:"神", gender:"男", price: 800000},
+        {name:"神邓艾", quality:"SSS", faction:"神", gender:"男", price: 800000},
+        {name:"神庞德", quality:"SSS", faction:"神", gender:"男", price: 600000},
+        {name:"神魏延", quality:"SSS", faction:"神", gender:"男", price: 600000},
+        {name:"神姜维", quality:"SSS", faction:"神", gender:"男", price: 800000},
+        {name:"神孙权", quality:"SSS", faction:"神", gender:"男", price: 1000000},
+        {name:"神许褚", quality:"SSS", faction:"神", gender:"男", price: 600000},
+        {name:"神钟会", quality:"SSS", faction:"神", gender:"男", price: 800000},
+        {name:"神典韦", quality:"SSS", faction:"神", gender:"男", price: 600000},
+        {name:"神貂蝉", quality:"SSS", faction:"神", gender:"女", price: 1000000},
+        {name:"神张辽", quality:"SSS", faction:"神", gender:"男", price: 800000},
+        {name:"神甄姬", quality:"SSS", faction:"神", gender:"女", price: 800000},
+        {name:"神蔡文姬", quality:"SSS", faction:"神", gender:"女", price: 800000},
+        
+        // 祈福武将 (20)
+        {name:"赵襄", quality:"SSS", faction:"蜀", gender:"女", price: 500000},
+        {name:"鲍三娘", quality:"SSS", faction:"蜀", gender:"女", price: 500000},
+        {name:"关索", quality:"SSS", faction:"蜀", gender:"男", price: 500000},
+        {name:"曹婴", quality:"SSS", faction:"魏", gender:"女", price: 600000},
+        {name:"曹纯", quality:"SSS", faction:"魏", gender:"男", price: 500000},
+        {name:"张琪瑛", quality:"SSS", faction:"群", gender:"女", price: 500000},
+        {name:"徐荣", quality:"SSS", faction:"群", gender:"男", price: 600000},
+        {name:"留赞", quality:"SSS", faction:"吴", gender:"男", price: 600000},
+        {name:"庞德公", quality:"SSS", faction:"群", gender:"男", price: 500000},
+        {name:"关樾", quality:"SSS", faction:"蜀", gender:"男", price: 500000},
+        {name:"滕芳兰", quality:"SSS", faction:"吴", gender:"女", price: 500000},
+        {name:"薛灵芸", quality:"SSS", faction:"魏", gender:"女", price: 500000},
+        {name:"许靖", quality:"SSS", faction:"蜀", gender:"男", price: 500000},
+        {name:"郭照", quality:"SSS", faction:"魏", gender:"女", price: 600000},
+        {name:"张奋", quality:"SSS", faction:"吴", gender:"男", price: 500000},
+        {name:"童渊", quality:"SSS", faction:"群", gender:"男", price: 500000},
+        {name:"赵嫣", quality:"SSS", faction:"蜀", gender:"女", price: 500000},
+        {name:"严夫人", quality:"SSS", faction:"群", gender:"女", price: 500000},
+        {name:"柳婒", quality:"SSS", faction:"群", gender:"女", price: 500000},
+        {name:"柏灵筠", quality:"SSS", faction:"魏", gender:"女", price: 500000},
+        
+        // 族系列 (20)
+        {name:"族荀攸", quality:"SS", faction:"魏", gender:"男", price: 300000},
+        {name:"族王允", quality:"SS", faction:"群", gender:"男", price: 300000},
+        {name:"族钟琰", quality:"SS", faction:"魏", gender:"女", price: 300000},
+        {name:"族陆绩", quality:"SS", faction:"吴", gender:"男", price: 300000},
+        {name:"族王广", quality:"SS", faction:"魏", gender:"男", price: 300000},
+        {name:"族朱儁", quality:"SS", faction:"群", gender:"男", price: 300000},
+        {name:"族孙策", quality:"SS", faction:"吴", gender:"男", price: 400000},
+        {name:"族孙权", quality:"SS", faction:"吴", gender:"男", price: 400000},
+        {name:"族周瑜", quality:"SS", faction:"吴", gender:"男", price: 400000},
+        {name:"族陆逊", quality:"SS", faction:"吴", gender:"男", price: 400000},
+        {name:"族吕蒙", quality:"SS", faction:"吴", gender:"男", price: 300000},
+        {name:"族甘宁", quality:"SS", faction:"吴", gender:"男", price: 300000},
+        {name:"族太史慈", quality:"SS", faction:"吴", gender:"男", price: 300000},
+        {name:"族貂蝉", quality:"SS", faction:"群", gender:"女", price: 400000},
+        {name:"族吕布", quality:"SS", faction:"群", gender:"男", price: 400000},
+        {name:"族曹操", quality:"SS", faction:"魏", gender:"男", price: 500000},
+        {name:"族刘备", quality:"SS", faction:"蜀", gender:"男", price: 500000},
+        {name:"族关羽", quality:"SS", faction:"蜀", gender:"男", price: 400000},
+        {name:"族张飞", quality:"SS", faction:"蜀", gender:"男", price: 300000},
+        {name:"族赵云", quality:"SS", faction:"蜀", gender:"男", price: 300000},
+        
+        // 星系列 (20)
+        {name:"星孙尚香", quality:"SS", faction:"吴", gender:"女", price: 300000},
+        {name:"星张昭", quality:"SS", faction:"吴", gender:"男", price: 300000},
+        {name:"星法正", quality:"SS", faction:"蜀", gender:"男", price: 300000},
+        {name:"星孙策", quality:"SS", faction:"吴", gender:"男", price: 400000},
+        {name:"星夏侯惇", quality:"SS", faction:"魏", gender:"男", price: 300000},
+        {name:"星黄忠", quality:"SS", faction:"蜀", gender:"男", price: 300000},
+        {name:"星马超", quality:"SS", faction:"蜀", gender:"男", price: 300000},
+        {name:"星赵云", quality:"SS", faction:"蜀", gender:"男", price: 400000},
+        {name:"星张飞", quality:"SS", faction:"蜀", gender:"男", price: 300000},
+        {name:"星关羽", quality:"SS", faction:"蜀", gender:"男", price: 400000},
+        {name:"星诸葛亮", quality:"SS", faction:"蜀", gender:"男", price: 500000},
+        {name:"星周瑜", quality:"SS", faction:"吴", gender:"男", price: 400000},
+        {name:"星陆逊", quality:"SS", faction:"吴", gender:"男", price: 400000},
+        {name:"星吕蒙", quality:"SS", faction:"吴", gender:"男", price: 300000},
+        {name:"星甘宁", quality:"SS", faction:"吴", gender:"男", price: 300000},
+        {name:"星太史慈", quality:"SS", faction:"吴", gender:"男", price: 300000},
+        {name:"星貂蝉", quality:"SS", faction:"群", gender:"女", price: 400000},
+        {name:"星吕布", quality:"SS", faction:"群", gender:"男", price: 500000},
+        {name:"星司马懿", quality:"SS", faction:"魏", gender:"男", price: 400000},
+        {name:"星郭嘉", quality:"SS", faction:"魏", gender:"男", price: 300000},
+        
+        // 乐系列 (15)
+        {name:"乐周瑜", quality:"S", faction:"吴", gender:"男", price: 150000},
+        {name:"乐貂蝉", quality:"S", faction:"群", gender:"女", price: 150000},
+        {name:"乐小乔", quality:"S", faction:"吴", gender:"女", price: 150000},
+        {name:"乐孙策", quality:"S", faction:"吴", gender:"男", price: 200000},
+        {name:"乐大乔", quality:"S", faction:"吴", gender:"女", price: 150000},
+        {name:"乐孙权", quality:"S", faction:"吴", gender:"男", price: 200000},
+        {name:"乐孙尚香", quality:"S", faction:"吴", gender:"女", price: 150000},
+        {name:"乐陆逊", quality:"S", faction:"吴", gender:"男", price: 150000},
+        {name:"乐吕蒙", quality:"S", faction:"吴", gender:"男", price: 150000},
+        {name:"乐甘宁", quality:"S", faction:"吴", gender:"男", price: 150000},
+        {name:"乐太史慈", quality:"S", faction:"吴", gender:"男", price: 150000},
+        {name:"乐诸葛亮", quality:"S", faction:"蜀", gender:"男", price: 200000},
+        {name:"乐刘备", quality:"S", faction:"蜀", gender:"男", price: 200000},
+        {name:"乐关羽", quality:"S", faction:"蜀", gender:"男", price: 200000},
+        {name:"乐张飞", quality:"S", faction:"蜀", gender:"男", price: 150000},
+        
+        // 钟灵系列 (15)
+        {name:"张瑾云", quality:"S", faction:"蜀", gender:"女", price: 100000},
+        {name:"关樾", quality:"S", faction:"蜀", gender:"男", price: 100000},
+        {name:"许靖", quality:"S", faction:"蜀", gender:"男", price: 100000},
+        {name:"任婉", quality:"S", faction:"魏", gender:"女", price: 100000},
+        {name:"刘衿刘佩", quality:"S", faction:"魏", gender:"女", price: 100000},
+        {name:"滕芳兰", quality:"S", faction:"吴", gender:"女", price: 100000},
+        {name:"董贵人", quality:"S", faction:"群", gender:"女", price: 100000},
+        {name:"诸葛京", quality:"S", faction:"蜀", gender:"男", price: 100000},
+        {name:"周不疑", quality:"S", faction:"魏", gender:"男", price: 100000},
+        {name:"滕公主", quality:"S", faction:"吴", gender:"女", price: 100000},
+        {name:"关银屏", quality:"S", faction:"蜀", gender:"女", price: 120000},
+        {name:"孙寒华", quality:"S", faction:"吴", gender:"女", price: 100000},
+        {name:"张媱", quality:"S", faction:"吴", gender:"女", price: 100000},
+        {name:"黄舞蝶", quality:"S", faction:"群", gender:"女", price: 100000},
+        {name:"夏侯令女", quality:"S", faction:"魏", gender:"女", price: 100000},
+        
+        // 百战系列 (20)
+        {name:"留赞", quality:"S", faction:"吴", gender:"男", price: 150000},
+        {name:"兀突骨", quality:"S", faction:"群", gender:"男", price: 120000},
+        {name:"王濬", quality:"S", faction:"晋", gender:"男", price: 100000},
+        {name:"皇甫嵩", quality:"S", faction:"群", gender:"男", price: 120000},
+        {name:"黄祖", quality:"S", faction:"吴", gender:"男", price: 100000},
+        {name:"蒲元", quality:"S", faction:"蜀", gender:"男", price: 120000},
+        {name:"赵直", quality:"S", faction:"蜀", gender:"男", price: 100000},
+        {name:"周宣", quality:"S", faction:"魏", gender:"男", price: 100000},
+        {name:"杜夔", quality:"S", faction:"魏", gender:"男", price: 100000},
+        {name:"管辂", quality:"S", faction:"魏", gender:"男", price: 100000},
+        {name:"吴范", quality:"S", faction:"吴", gender:"男", price: 100000},
+        {name:"葛玄", quality:"S", faction:"吴", gender:"男", price: 100000},
+        {name:"司马徽", quality:"S", faction:"群", gender:"男", price: 120000},
+        {name:"张宝", quality:"S", faction:"群", gender:"男", price: 100000},
+        {name:"朱建平", quality:"S", faction:"魏", gender:"男", price: 100000},
+        {name:"管融", quality:"S", faction:"魏", gender:"男", price: 100000},
+        {name:"刘晔", quality:"S", faction:"魏", gender:"男", price: 120000},
+        {name:"程昱", quality:"S", faction:"魏", gender:"男", price: 120000},
+        {name:"蒋干", quality:"S", faction:"魏", gender:"男", price: 100000},
+        {name:"赵昂", quality:"S", faction:"魏", gender:"男", price: 100000},
+        
+        // 常规武将 (50) - 商城可购买
+        {name:"曹操", quality:"A", faction:"魏", gender:"男", price: 5000},
+        {name:"刘备", quality:"A", faction:"蜀", gender:"男", price: 5000},
+        {name:"孙权", quality:"A", faction:"吴", gender:"男", price: 5000},
+        {name:"关羽", quality:"A", faction:"蜀", gender:"男", price: 8000},
+        {name:"张飞", quality:"A", faction:"蜀", gender:"男", price: 6000},
+        {name:"赵云", quality:"A", faction:"蜀", gender:"男", price: 8000},
+        {name:"马超", quality:"A", faction:"蜀", gender:"男", price: 6000},
+        {name:"黄忠", quality:"A", faction:"蜀", gender:"男", price: 6000},
+        {name:"诸葛亮", quality:"A", faction:"蜀", gender:"男", price: 10000},
+        {name:"周瑜", quality:"A", faction:"吴", gender:"男", price: 8000},
+        {name:"陆逊", quality:"A", faction:"吴", gender:"男", price: 8000},
+        {name:"吕布", quality:"A", faction:"群", gender:"男", price: 10000},
+        {name:"貂蝉", quality:"A", faction:"群", gender:"女", price: 8000},
+        {name:"司马懿", quality:"A", faction:"魏", gender:"男", price: 8000},
+        {name:"郭嘉", quality:"A", faction:"魏", gender:"男", price: 8000},
+        {name:"荀彧", quality:"A", faction:"魏", gender:"男", price: 8000},
+        {name:"张辽", quality:"A", faction:"魏", gender:"男", price: 8000},
+        {name:"邓艾", quality:"A", faction:"魏", gender:"男", price: 8000},
+        {name:"钟会", quality:"A", faction:"魏", gender:"男", price: 8000},
+        {name:"贾诩", quality:"A", faction:"群", gender:"男", price: 8000},
+        {name:"太史慈", quality:"A", faction:"吴", gender:"男", price: 6000},
+        {name:"甘宁", quality:"A", faction:"吴", gender:"男", price: 6000},
+        {name:"吕蒙", quality:"A", faction:"吴", gender:"男", price: 6000},
+        {name:"大乔", quality:"A", faction:"吴", gender:"女", price: 6000},
+        {name:"小乔", quality:"A", faction:"吴", gender:"女", price: 6000},
+        {name:"甄姬", quality:"A", faction:"魏", gender:"女", price: 8000},
+        {name:"蔡文姬", quality:"A", faction:"群", gender:"女", price: 6000},
+        {name:"王异", quality:"A", faction:"魏", gender:"女", price: 6000},
+        {name:"张角", quality:"A", faction:"群", gender:"男", price: 6000},
+        {name:"左慈", quality:"A", faction:"群", gender:"男", price: 6000},
+        {name:"夏侯惇", quality:"A", faction:"魏", gender:"男", price: 6000},
+        {name:"夏侯渊", quality:"A", faction:"魏", gender:"男", price: 6000},
+        {name:"曹仁", quality:"A", faction:"魏", gender:"男", price: 5000},
+        {name:"曹丕", quality:"A", faction:"魏", gender:"男", price: 8000},
+        {name:"曹植", quality:"A", faction:"魏", gender:"男", price: 8000},
+        {name:"张郃", quality:"A", faction:"魏", gender:"男", price: 6000},
+        {name:"徐晃", quality:"A", faction:"魏", gender:"男", price: 6000},
+        {name:"许褚", quality:"A", faction:"魏", gender:"男", price: 6000},
+        {name:"典韦", quality:"A", faction:"魏", gender:"男", price: 6000},
+        {name:"魏延", quality:"A", faction:"蜀", gender:"男", price: 6000},
+        {name:"姜维", quality:"A", faction:"蜀", gender:"男", price: 8000},
+        {name:"庞统", quality:"A", faction:"蜀", gender:"男", price: 8000},
+        {name:"法正", quality:"A", faction:"蜀", gender:"男", price: 6000},
+        {name:"黄月英", quality:"A", faction:"蜀", gender:"女", price: 6000},
+        {name:"孙策", quality:"A", faction:"吴", gender:"男", price: 8000},
+        {name:"孙尚香", quality:"A", faction:"吴", gender:"女", price: 6000},
+        {name:"周泰", quality:"A", faction:"吴", gender:"男", price: 6000},
+        {name:"黄盖", quality:"A", faction:"吴", gender:"男", price: 5000},
+        {name:"程普", quality:"A", faction:"吴", gender:"男", price: 5000},
+        {name:"韩当", quality:"A", faction:"吴", gender:"男", price: 5000}
+    ];
+
+    // 道具配置
+    const ALL_ITEMS = {
+        "祈福灯": { type: "draw", price: 1000, icon: "🏮" },
+        "纳贤令": { type: "draw", price: 1500, icon: "📜" },
+        "夺宝券": { type: "draw", price: 100, icon: "💎" },
+        "锦绣笔": { type: "draw", price: 500, icon: "🖌️" },
+        "武庙令": { type: "draw", price: 100, icon: "⚔️" },
+        "招募令": { type: "draw", price: 300, icon: "📯" },
+        "皮肤包": { type: "box", price: 500, icon: "👘" },
+        "武将盒": { type: "box", price: 1000, icon: "📦" },
+        "传奇盒": { type: "box", price: 200, icon: "📦" },
+        "将符": { type: "currency", price: 0, icon: "🎴" },
+        "宝玉": { type: "currency", price: 0, icon: "💎" },
+        "同心结": { type: "currency", price: 0, icon: "🔴" },
+        "折扣券": { type: "other", price: 0, icon: "🎫" },
+        "银两": { type: "other", price: 0, icon: "🪙" },
+        "元宝": { type: "other", price: 0, icon: "💰" }
+    };
+
+    // 宝玉兑换武将 (减少，顶级最多 50 宝玉)
+    const BLESSING_EXCHANGE = [
+        {name:"赵襄", cost: 50, quality:"SSS"},
+        {name:"鲍三娘", cost: 45, quality:"SSS"},
+        {name:"关索", cost: 45, quality:"SSS"},
+        {name:"曹婴", cost: 50, quality:"SSS"},
+        {name:"曹纯", cost: 45, quality:"SSS"},
+        {name:"张琪瑛", cost: 45, quality:"SSS"},
+        {name:"徐荣", cost: 50, quality:"SSS"},
+        {name:"留赞", cost: 50, quality:"SSS"},
+        {name:"庞德公", cost: 45, quality:"SSS"},
+        {name:"关樾", cost: 40, quality:"SSS"},
+        {name:"滕芳兰", cost: 40, quality:"SSS"},
+        {name:"族荀攸", cost: 35, quality:"SS"},
+        {name:"族王允", cost: 35, quality:"SS"},
+        {name:"星孙尚香", cost: 35, quality:"SS"},
+        {name:"星张昭", cost: 35, quality:"SS"}
+    ];
+
+    // 活动配置
+    const ACTIVITIES = [
+        { id: 'recharge', name: '💰 充值中心', icon: '💎' },
+        { id: 'card', name: '📇 周卡月卡', icon: '📇' },
+        { id: 'checkin', name: '📅 每日签到', icon: '📆' },
+        { id: 'blessing', name: '🏮 祈福', icon: '🏮' },
+        { id: 'naxian', name: '📜 纳贤', icon: '📜' },
+        { id: 'treasure', name: '💎 夺宝', icon: '🎡' },
+        { id: 'jinxiu', name: '👘 锦绣', icon: '🖌️' },
+        { id: 'giftbox', name: '🎁 礼盒', icon: '📦' },
+        { id: 'recruit', name: '📯 招募', icon: '📯' },
+        { id: 'skinpack', name: '👘 皮肤包', icon: '👘' },
+        { id: 'mall', name: '🛒 道具商城', icon: '🛒' },
+        { id: 'general', name: '⚔️ 武将商城', icon: '⚔️' },
+        { id: 'exchange', name: '💎 宝玉兑换', icon: '💎' },
+        { id: 'welfare', name: '🎁 冲销福利', icon: '🧧' },
+        { id: 'wumiao', name: '⚔️ 武庙', icon: '⚔️' },
+        { id: 'bag', name: '🎒 背包', icon: '🎒' },
+        { id: 'generals', name: '🎴 武将图鉴', icon: '🎴' }
+    ];
+
+    // 游戏状态
+    let gameState = {
+        yuanbao: 0,
+        silver: 0,
+        baoyu: 0,
+        rechargeTotal: 0,
+        rechargeYB: 0,
+        spendTotal: 0,
+        ownedGenerals: [],
+        ownedSkins: [],
+        items: {},
+        checkInDays: 0,
+        lastCheckIn: 0,
+        blessCount: 0,
+        naxianCount: 0,
+        treasureCount: 0,
+        jinxiuCount: 0,
+        recruitCount: 0,
+        coupons: 0,
+        weekCard: false,
+        weekCardDays: 0,
+        monthCard: false,
+        monthCardDays: 0,
+        startTime: Date.now(),
+        doubleRecharge: true,
+        logs: []
+    };
+
+    // ================= 核心逻辑 =================
+    function init() {
+        loadState();
+        renderNav();
+        renderPanel('recharge');
+        updateUI();
+        log("🎮 三国杀十周年·精测模拟器 V6.1 已启动");
+        log(`📊 武将库：${ALL_GENERALS.length} 位`);
+        setInterval(() => { saveState(); checkCardReward(); }, 60000);
+    }
+
+    function saveState() { localStorage.setItem('sgs_sim_v6', JSON.stringify(gameState)); }
+    function loadState() {
+        const saved = localStorage.getItem('sgs_sim_v6');
+        if (saved) gameState = JSON.parse(saved);
+        if (!gameState.items) gameState.items = {};
+    }
+    function resetData() {
+        if(confirm("⚠️ 确定重置所有数据？")) {
+            localStorage.removeItem('sgs_sim_v6');
+            location.reload();
+        }
+    }
+    function log(msg) {
+        const time = new Date().toLocaleTimeString();
+        const logBox = document.getElementById('game-log');
+        const line = document.createElement('div');
+        line.textContent = `[${time}] ${msg}`;
+        logBox.prepend(line);
+        gameState.logs.unshift(`[${time}] ${msg}`);
+        if (gameState.logs.length > 100) gameState.logs.pop();
+    }
+    function updateUI() {
+        document.getElementById('res-yb').textContent = formatNumber(gameState.yuanbao);
+        document.getElementById('res-sl').textContent = formatNumber(gameState.silver);
+        document.getElementById('res-by').textContent = formatNumber(gameState.baoyu);
+        document.getElementById('res-general').textContent = gameState.ownedGenerals.length;
+        document.getElementById('res-skin').textContent = gameState.ownedSkins.length;
+        document.getElementById('res-coupon').textContent = gameState.coupons;
+        let bagCount = 0;
+        for (let key in gameState.items) bagCount += gameState.items[key];
+        document.getElementById('res-bag').textContent = bagCount;
+        const count = gameState.ownedGenerals.length;
+        let rank = "平民";
+        if (count > 50) rank = "校尉";
+        if (count > 150) rank = "中郎将";
+        if (count > 300) rank = "将军";
+        if (count > 500) rank = "大将军";
+        document.getElementById('res-rank').textContent = rank;
+        const activePanel = document.querySelector('.panel.active');
+        if (activePanel) renderPanel(activePanel.id);
+    }
+    function formatNumber(num) {
+        if (num >= 100000000) return (num/100000000).toFixed(2) + '亿';
+        if (num >= 10000) return (num/10000).toFixed(1) + '万';
+        return num.toString();
+    }
+    function renderNav() {
+        const nav = document.getElementById('nav-container');
+        nav.innerHTML = '';
+        ACTIVITIES.forEach(act => {
+            const btn = document.createElement('button');
+            btn.className = 'nav-btn';
+            btn.textContent = `${act.icon} ${act.name}`;
+            btn.onclick = () => {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderPanel(act.id);
+            };
+            nav.appendChild(btn);
+        });
+    }
+
+    // ================= 面板渲染 =================
+    function renderPanel(id) {
+        const container = document.getElementById('main-container');
+        container.innerHTML = '';
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        const panel = document.createElement('div');
+        panel.className = 'panel active';
+        panel.id = id;
+        let content = '';
+
+        switch(id) {
+            case 'recharge':
+                content = `
+                    <h2>💰 充值中心</h2>
+                    <p style="color:var(--text-sub);margin:15px 0;">💡 1 元 = 100 元宝 | 双倍：${gameState.doubleRecharge ? '✅' : '❌'}</p>
+                    <button class="action-btn" onclick="toggleDouble()">🔄 切换双倍</button>
+                    <div class="grid-box">
+                        <button class="action-btn" onclick="recharge(6)">6 元<br><small>600 元宝</small></button>
+                        <button class="action-btn" onclick="recharge(30)">30 元<br><small>3000 元宝</small></button>
+                        <button class="action-btn" onclick="recharge(98)">98 元<br><small>9800 元宝</small></button>
+                        <button class="action-btn" onclick="recharge(198)">198 元<br><small>19800 元宝</small></button>
+                        <button class="action-btn" onclick="recharge(328)">328 元<br><small>32800 元宝</small></button>
+                        <button class="action-btn gold" onclick="recharge(648)">648 元<br><small>64800 元宝</small></button>
+                    </div>
+                    <div style="margin:25px 0;">
+                        <input type="number" id="custom-recharge" class="input-box" placeholder="自定义金额 (元)">
+                        <button class="action-btn blue" onclick="customRecharge()">💳 充值</button>
+                    </div>
+                    <div style="margin-top:25px;color:var(--text-sub);padding:20px;background:var(--bg-card);border-radius:10px;">
+                        📊 累计充值：<span style="color:var(--gold);font-weight:bold;">${formatNumber(gameState.rechargeTotal)}</span> 元 | 元宝：<span style="color:var(--gold);font-weight:bold;">${formatNumber(gameState.rechargeYB)}</span>
+                    </div>
+                `;
+                break;
+            case 'card':
+                content = `
+                    <h2>📇 周卡月卡</h2>
+                    <div class="grid-box">
+                        <div class="card ${gameState.weekCard ? 'owned' : ''}">
+                            <div class="card-name">📇 周卡</div>
+                            <div class="card-price">600 元宝</div>
+                            <div class="card-type">每日领取 100 元宝×7 天</div>
+                            ${gameState.weekCard ? `<div style="color:var(--green);margin-top:10px;">剩余${gameState.weekCardDays}天</div>` : `<button class="action-btn green" style="margin-top:10px;" onclick="buyWeekCard()">购买</button>`}
+                        </div>
+                        <div class="card ${gameState.monthCard ? 'owned' : ''}">
+                            <div class="card-name">📇 月卡</div>
+                            <div class="card-price">3000 元宝</div>
+                            <div class="card-type">每日领取 150 元宝×30 天</div>
+                            ${gameState.monthCard ? `<div style="color:var(--green);margin-top:10px;">剩余${gameState.monthCardDays}天</div>` : `<button class="action-btn gold" style="margin-top:10px;" onclick="buyMonthCard()">购买</button>`}
+                        </div>
+                    </div>
+                `;
+                break;
+            case 'checkin':
+                content = `
+                    <h2>📅 每日签到</h2>
+                    <p>连续签到：<span style="color:var(--gold);font-weight:bold;">${gameState.checkInDays}</span> 天</p>
+                    <button class="action-btn gold" onclick="doCheckIn()" style="padding:15px 35px;font-size:16px;">📆 今日签到</button>
+                    <h3>📋 签到奖励</h3>
+                    <div class="grid-box">
+                        <div class="card"><div class="card-name">第 1 天</div><div class="card-price">100 元宝</div></div>
+                        <div class="card"><div class="card-name">第 3 天</div><div class="card-price">武将盒*1</div></div>
+                        <div class="card"><div class="card-name">第 7 天</div><div class="card-price">祈福灯*1</div></div>
+                        <div class="card"><div class="card-name">第 15 天</div><div class="card-price">武庙令*5</div></div>
+                        <div class="card"><div class="card-name">第 30 天</div><div class="card-price">神将盒*1</div></div>
+                        <div class="card"><div class="card-name">第 60 天</div><div class="card-price">折扣券*5</div></div>
+                    </div>
+                `;
+                break;
+            case 'blessing':
+                content = `
+                    <h2>🏮 祈福系统</h2>
+                    <p style="color:var(--text-sub);">💰 1000 元宝/次 | 🎲 0.1% 概率 | 📊 ${gameState.blessCount} 次</p>
+                    <div class="progress-bar"><div class="progress-fill" style="width:${(gameState.blessCount % 1000)/10}%"></div></div>
+                    <p style="font-size:12px;color:var(--text-sub);">💡 1000 次保底必得祈福武将</p>
+                    <button class="action-btn" onclick="buyItem('祈福灯',1)">买祈福灯 (1000 元宝)</button>
+                    <button class="action-btn" onclick="buyItem('祈福灯',10)">买 10 个 (9000 元宝)</button>
+                    <h3>🎯 祈福抽取</h3>
+                    <button class="action-btn" onclick="doDraw('blessing',1)">祈福 1 次</button>
+                    <button class="action-btn" onclick="doDraw('blessing',10)">祈福 10 次</button>
+                    <button class="action-btn gold" onclick="doDraw('blessing',100)">祈福 100 次</button>
+                `;
+                break;
+            case 'naxian':
+                content = `
+                    <h2>📜 纳贤招募</h2>
+                    <p style="color:var(--text-sub);">💡 选择专属纳贤池，获得对应武将概率提升</p>
+                    <div class="grid-box">
+                        ${["谋邓艾","谋司马懿","谋周瑜","族荀攸","周宣"].map(g => `
+                            <div class="card ss">
+                                <div class="card-rank ss">SS</div>
+                                <div class="card-name">${g}纳贤</div>
+                                <div class="card-price">1500 元宝/次</div>
+                                <button class="action-btn" style="margin-top:10px;" onclick="doNaxianSpecific('${g}')">招募</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                break;
+            case 'treasure':
+                content = `
+                    <h2>💎 珍宝夺宝</h2>
+                    <p style="color:var(--text-sub);">💰 500 元宝/次 | 夺宝券 5 个/次 | 📊 ${gameState.treasureCount} 次</p>
+                    <button class="action-btn" onclick="buyItem('夺宝券',1)">买夺宝券 (100 元宝)</button>
+                    <button class="action-btn" onclick="buyItem('夺宝券',5)">买 5 个 (450 元宝)</button>
+                    <h3>🎯 夺宝</h3>
+                    <button class="action-btn" onclick="openTreasureModal()">🎡 打开转盘</button>
+                `;
+                break;
+            case 'jinxiu':
+                content = `
+                    <h2>👘 锦绣绘卷</h2>
+                    <p style="color:var(--text-sub);">💰 500 元宝/次 | 获得皮肤 | 📊 ${gameState.jinxiuCount} 次</p>
+                    <button class="action-btn" onclick="buyItem('锦绣笔',1)">买锦绣笔 (500 元宝)</button>
+                    <button class="action-btn" onclick="doDraw('jinxiu',1)">绘制 1 次</button>
+                    <button class="action-btn" onclick="doDraw('jinxiu',10)">绘制 10 次</button>
+                `;
+                break;
+            case 'giftbox':
+                content = `
+                    <h2>🎁 礼盒开启</h2>
+                    <p style="color:var(--text-sub);">⚠️ 宝玉概率 0.0001% | 武将概率 0.001%</p>
+                    <div class="grid-box">
+                        <div class="card"><div class="card-name">传奇盒</div><div class="card-price">200 元宝</div><button class="action-btn" onclick="openBox('legend')">开启</button></div>
+                        <div class="card s"><div class="card-name">武将盒</div><div class="card-price">1000 元宝</div><button class="action-btn" onclick="openBox('general')">开启</button></div>
+                        <div class="card ss"><div class="card-name">史诗盒</div><div class="card-price">5000 元宝</div><button class="action-btn" onclick="openBox('epic')">开启</button></div>
+                        <div class="card sss"><div class="card-name">神将盒</div><div class="card-price">10000 元宝</div><button class="action-btn gold" onclick="openBox('god')">开启</button></div>
+                    </div>
+                `;
+                break;
+            case 'recruit':
+                content = `
+                    <h2>📯 招募系统</h2>
+                    <p style="color:var(--text-sub);">💰 300 元宝/次 | 📊 ${gameState.recruitCount} 次</p>
+                    <button class="action-btn" onclick="buyItem('招募令',1)">买招募令 (300 元宝)</button>
+                    <button class="action-btn" onclick="doRecruit(1)">招募 1 次</button>
+                    <button class="action-btn" onclick="doRecruit(10)">招募 10 次</button>
+                `;
+                break;
+            case 'skinpack':
+                content = `
+                    <h2>👘 皮肤包抽奖</h2>
+                    <p style="color:var(--text-sub);">💰 500 元宝/个 | 获得随机皮肤</p>
+                    <button class="action-btn" onclick="buyItem('皮肤包',1)">买 1 个 (500 元宝)</button>
+                    <button class="action-btn" onclick="buyItem('皮肤包',10)">买 10 个 (4500 元宝)</button>
+                    <h3>🎯 开启</h3>
+                    <button class="action-btn" onclick="openSkinPack(1)">开启 1 个</button>
+                    <button class="action-btn" onclick="openSkinPack(10)">开启 10 个</button>
+                `;
+                break;
+            case 'mall':
+                content = `<h2>🛒 道具商城</h2><p style="color:var(--text-sub);">🎫 可用折扣券：${gameState.coupons}</p><div class="grid-box">`;
+                for (let key in ALL_ITEMS) {
+                    const item = ALL_ITEMS[key];
+                    if (item.price > 0) {
+                        content += `
+                            <div class="card">
+                                <div class="card-name">${item.icon} ${key}</div>
+                                <div class="card-price">${item.price} 元宝</div>
+                                <div class="card-type">${item.type === 'draw' ? '抽卡道具' : item.type === 'box' ? '礼盒' : '其他'}</div>
+                                <button class="action-btn" style="margin-top:10px;padding:6px 12px;font-size:12px;" onclick="buyItem('${key}',1)">购买</button>
+                                <button class="action-btn gold" style="margin-top:5px;padding:6px 12px;font-size:12px;" onclick="buyItem('${key}',10)">买 10 个</button>
+                            </div>
+                        `;
+                    }
+                }
+                content += `</div>`;
+                break;
+            case 'general':
+                // 武将商城 - 只展示 A 级和部分 S 级 (低价)
+                const mallGenerals = ALL_GENERALS.filter(g => g.quality === 'A' || (g.quality === 'S' && g.price <= 150000));
+                content = `<h2>⚔️ 武将商城</h2><p style="color:var(--text-sub);">🎫 折扣券：${gameState.coupons} | 💡 稀有武将需通过祈福/纳贤/宝玉兑换获取</p><div class="grid-box">`;
+                mallGenerals.forEach(g => {
+                    const owned = gameState.ownedGenerals.includes(g.name);
+                    const finalPrice = gameState.coupons > 0 ? Math.floor(g.price * 0.8) : g.price;
+                    content += `
+                        <div class="card ${owned ? 'owned' : ''} ${g.quality.toLowerCase()}">
+                            <div class="card-rank ${g.quality.toLowerCase()}">${g.quality}</div>
+                            <div class="card-name">${g.name}</div>
+                            <div class="card-type">${g.faction}·${g.gender}</div>
+                            ${owned ? '<div style="color:var(--green);margin-top:10px;">已拥有</div>' : `
+                                <div class="card-price">${gameState.coupons > 0 ? '<s style="color:#666;">'+g.price+'</s> ' : ''}${formatNumber(finalPrice)} 元宝</div>
+                                <button class="action-btn" style="margin-top:10px;padding:6px 12px;font-size:12px;" onclick="buyGeneral('${g.name}',${finalPrice})">购买</button>
+                            `}
+                        </div>
+                    `;
+                });
+                content += `</div><p style="color:var(--text-sub);margin-top:20px;font-size:12px;">💡 SSS/SS 级武将无法直接购买，请通过祈福、纳贤或宝玉兑换获取</p>`;
+                break;
+            case 'exchange':
+                content = `<h2>💎 宝玉兑换</h2><p>当前宝玉：<span style="color:var(--gold);font-weight:bold;">${formatNumber(gameState.baoyu)}</span></p><p style="color:var(--text-sub);font-size:12px;">💡 宝玉极其稀有，仅礼盒 0.0001% 概率获得</p><div class="grid-box">`;
+                BLESSING_EXCHANGE.forEach(g => {
+                    const owned = gameState.ownedGenerals.includes(g.name);
+                    content += `
+                        <div class="card ${owned ? 'owned' : ''} ${g.quality.toLowerCase()}">
+                            <div class="card-rank ${g.quality.toLowerCase()}">${g.quality}</div>
+                            <div class="card-name">${g.name}</div>
+                            <div class="card-price">${g.cost} 宝玉</div>
+                            ${owned ? '<div style="color:var(--green);margin-top:10px;">已拥有</div>' : `<button class="action-btn gold" style="margin-top:10px;padding:6px 12px;font-size:12px;" onclick="exchangeGeneral('${g.name}',${g.cost})">兑换</button>`}
+                        </div>
+                    `;
+                });
+                content += `</div>`;
+                break;
+            case 'welfare':
+                content = `
+                    <h2>🎁 冲销福利</h2>
+                    <h3>🧧 充值赠礼</h3>
+                    <div class="grid-box">
+                        <div class="card ${gameState.rechargeTotal >= 100 ? 'owned' : ''}"><div class="card-name">充值 100 元</div><div class="card-price">元宝*10000</div></div>
+                        <div class="card ${gameState.rechargeTotal >= 500 ? 'owned' : ''}"><div class="card-name">充值 500 元</div><div class="card-price">宝玉*50</div></div>
+                        <div class="card ${gameState.rechargeTotal >= 1000 ? 'owned' : ''}"><div class="card-name">充值 1000 元</div><div class="card-price">神将盒*1</div></div>
+                    </div>
+                    <h3>💰 消费有礼</h3>
+                    <p>累计消耗：<span style="color:var(--gold);font-weight:bold;">${formatNumber(gameState.spendTotal)}</span> 元宝</p>
+                    <div class="grid-box">
+                        <div class="card ${gameState.spendTotal >= 10000 ? 'owned' : ''}"><div class="card-name">1 万元宝</div><div class="card-price">将符*100</div></div>
+                        <div class="card ${gameState.spendTotal >= 50000 ? 'owned' : ''}"><div class="card-name">5 万元宝</div><div class="card-price">祈福灯*5</div></div>
+                        <div class="card ${gameState.spendTotal >= 100000 ? 'owned' : ''}"><div class="card-name">10 万元宝</div><div class="card-price">宝玉*20</div></div>
+                    </div>
+                    <h3>💎 XX 特惠</h3>
+                    <div class="grid-box">
+                        <div class="card"><div class="card-name">6 元特惠</div><div class="card-price">元宝*1000</div><button class="action-btn green" style="margin-top:10px;">购买</button></div>
+                        <div class="card"><div class="card-name">30 元特惠</div><div class="card-price">元宝*5000+ 宝玉*10</div><button class="action-btn green" style="margin-top:10px;">购买</button></div>
+                        <div class="card"><div class="card-name">98 元特惠</div><div class="card-price">元宝*20000+ 宝玉*50</div><button class="action-btn green" style="margin-top:10px;">购买</button></div>
+                    </div>
+                    <button class="action-btn" onclick="log('🎁 福利奖励已领取')" style="margin-top:20px;">领取奖励</button>
+                `;
+                break;
+            case 'wumiao':
+                content = `
+                    <h2>⚔️ 武庙祭祀</h2>
+                    <p>当前武庙令：<span style="color:var(--gold);font-weight:bold;">${gameState.items['武庙令'] || 0}</span></p>
+                    <button class="action-btn" onclick="buyItem('武庙令',1)">买 1 个 (100 元宝)</button>
+                    <button class="action-btn" onclick="buyItem('武庙令',10)">买 10 个 (1000 元宝)</button>
+                    <h3>🎯 祭祀</h3>
+                    <button class="action-btn" onclick="doWumiao(1)">祭祀 1 次 (10 令牌)</button>
+                    <button class="action-btn" onclick="doWumiao(10)">祭祀 10 次 (100 令牌)</button>
+                `;
+                break;
+            case 'bag':
+                content = `<h2>🎒 背包</h2><div class="grid-box">`;
+                for (let key in gameState.items) {
+                    if (gameState.items[key] > 0) {
+                        const item = ALL_ITEMS[key];
+                        if (item) content += `<div class="card"><div class="card-name">${item.icon} ${key}</div><div class="card-price">x${gameState.items[key]}</div></div>`;
+                    }
+                }
+                content += `</div>`;
+                break;
+            case 'generals':
+                const ownedCount = gameState.ownedGenerals.length;
+                const rate = ((ownedCount / ALL_GENERALS.length) * 100).toFixed(2);
+                content = `<h2>🎴 武将图鉴</h2><p>收集：<span style="color:var(--gold);font-weight:bold;">${ownedCount}/${ALL_GENERALS.length} (${rate}%)</span></p>`;
+                content += `<div class="filter-section">`;
+                content += `<div class="filter-row"><span class="filter-label">品质:</span>`;
+                ["全部","SSS","SS","S","A"].forEach(q => content += `<span class="tag" onclick="filterGenerals('quality','${q}')">${q}</span>`);
+                content += `</div><div class="filter-row"><span class="filter-label">势力:</span>`;
+                ["全部","魏","蜀","吴","群","神"].forEach(f => content += `<span class="tag" onclick="filterGenerals('faction','${f}')">${f}</span>`);
+                content += `</div><div class="filter-row"><span class="filter-label">状态:</span>`;
+                content += `<span class="tag" onclick="filterGenerals('owned','all')">全部</span><span class="tag" onclick="filterGenerals('owned','true')">已拥有</span><span class="tag" onclick="filterGenerals('owned','false')">未拥有</span>`;
+                content += `</div><div class="filter-row"><span class="filter-label">性别:</span>`;
+                content += `<span class="tag" onclick="filterGenerals('gender','all')">全部</span><span class="tag" onclick="filterGenerals('gender','男')">男</span><span class="tag" onclick="filterGenerals('gender','女')">女</span>`;
+                content += `</div></div><div class="grid-box" id="general-content">`;
+                ALL_GENERALS.forEach(g => {
+                    const owned = gameState.ownedGenerals.includes(g.name);
+                    content += `<div class="card ${owned ? 'owned' : ''} ${g.quality.toLowerCase()}"><div class="card-rank ${g.quality.toLowerCase()}">${g.quality}</div><div class="card-name">${g.name}</div><div class="card-type">${g.faction}·${g.gender}</div>${owned?'<div style="color:var(--green);font-size:10px;">已拥有</div>':''}</div>`;
+                });
+                content += `</div>`;
+                break;
+        }
+
+        panel.innerHTML = content;
+        container.appendChild(panel);
+    }
+
+    // ================= 功能函数 =================
+    function toggleDouble() { gameState.doubleRecharge = !gameState.doubleRecharge; updateUI(); }
+    function recharge(amount) {
+        let yb = amount * 100 * (gameState.doubleRecharge ? 2 : 1);
+        gameState.yuanbao += yb;
+        gameState.rechargeTotal += amount;
+        gameState.rechargeYB += yb;
+        log(`充值 ${amount}元 -> ${yb}元宝`);
+        showRewardModal([{name:"元宝", quantity:yb, type:"currency"}]);
+        updateUI();
+    }
+    function customRecharge() {
+        const amount = parseInt(document.getElementById('custom-recharge').value);
+        if (amount) recharge(amount);
+    }
+    function buyWeekCard() {
+        if (gameState.weekCard) { alert("已购买周卡"); return; }
+        if (gameState.yuanbao < 600) { alert("元宝不足"); return; }
+        gameState.yuanbao -= 600;
+        gameState.spendTotal += 600;
+        gameState.weekCard = true;
+        gameState.weekCardDays = 7;
+        log("📇 购买周卡");
+        showRewardModal([{name:"周卡", quantity:1, type:"other"}]);
+        updateUI();
+    }
+    function buyMonthCard() {
+        if (gameState.monthCard) { alert("已购买月卡"); return; }
+        if (gameState.yuanbao < 3000) { alert("元宝不足"); return; }
+        gameState.yuanbao -= 3000;
+        gameState.spendTotal += 3000;
+        gameState.monthCard = true;
+        gameState.monthCardDays = 30;
+        log("📇 购买月卡");
+        showRewardModal([{name:"月卡", quantity:1, type:"other"}]);
+        updateUI();
+    }
+    function checkCardReward() {
+        if (gameState.weekCard && gameState.weekCardDays > 0) {
+            gameState.weekCardDays--;
+            gameState.yuanbao += 100;
+            if (gameState.weekCardDays === 0) gameState.weekCard = false;
+        }
+        if (gameState.monthCard && gameState.monthCardDays > 0) {
+            gameState.monthCardDays--;
+            gameState.yuanbao += 150;
+            if (gameState.monthCardDays === 0) gameState.monthCard = false;
+        }
+    }
+    function doCheckIn() {
+        const now = Date.now();
+        if (now - gameState.lastCheckIn < 86400000 && gameState.lastCheckIn !== 0) { alert("今日已签到"); return; }
+        gameState.checkInDays++;
+        gameState.lastCheckIn = now;
+        gameState.yuanbao += 100;
+        let rewards = [{name:"元宝", quantity:100, type:"currency"}];
+        if (gameState.checkInDays % 7 === 0) { addItem("祈福灯", 1); rewards.push({name:"祈福灯", quantity:1, type:"draw"}); }
+        log(`签到第 ${gameState.checkInDays} 天`);
+        showRewardModal(rewards);
+        updateUI();
+    }
+    function buyItem(name, qty) {
+        const item = ALL_ITEMS[name];
+        if (!item) return;
+        const cost = item.price * qty;
+        if (gameState.yuanbao < cost) { alert("元宝不足"); return; }
+        gameState.yuanbao -= cost;
+        gameState.spendTotal += cost;
+        addItem(name, qty);
+        log(`购买 ${name} x${qty}`);
+        updateUI();
+    }
+    function addItem(name, qty) {
+        if (!gameState.items[name]) gameState.items[name] = 0;
+        gameState.items[name] += qty;
+    }
+    function doDraw(pool, count) {
+        let config = {};
+        if (pool === 'blessing') {
+            config = {cost: 1000, prob: 0.001, generals: ALL_GENERALS.filter(g => g.quality === 'SSS').map(g => g.name)};
+            gameState.blessCount += count;
+        } else if (pool === 'jinxiu') {
+            config = {cost: 500, prob: 0.03, generals: []};
+            gameState.jinxiuCount += count;
+        }
+        const cost = config.cost * count;
+        if (gameState.yuanbao < cost) { alert("元宝不足"); return; }
+        gameState.yuanbao -= cost;
+        gameState.spendTotal += cost;
+        let rewards = [];
+        for (let i = 0; i < count; i++) {
+            if (Math.random() < config.prob && config.generals.length > 0) {
+                const g = config.generals[Math.floor(Math.random() * config.generals.length)];
+                rewards.push({name: g, quantity: 1, type: "general"});
+                addGeneral(g);
+            } else {
+                const items = ["将符*10","元宝*100","同心结*50"];
+                const r = items[Math.floor(Math.random() * items.length)];
+                const parts = r.split('*');
+                if (parts[0] === "元宝") gameState.yuanbao += parseInt(parts[1]);
+                else addItem(parts[0], parseInt(parts[1]));
+                rewards.push({name: parts[0], quantity: parseInt(parts[1]), type: "currency"});
+            }
+        }
+        log(`${pool} x${count} 次`);
+        showRewardModal(rewards);
+        updateUI();
+    }
+    function doNaxianSpecific(target) {
+        const cost = 1500;
+        if (gameState.yuanbao < cost) { alert("元宝不足"); return; }
+        gameState.yuanbao -= cost;
+        gameState.spendTotal += cost;
+        gameState.naxianCount++;
+        let rewards = [];
+        if (Math.random() < 0.15) {
+            rewards.push({name: target, quantity: 1, type: "general"});
+            addGeneral(target);
+        } else {
+            addItem("将符", 20);
+            rewards.push({name: "将符", quantity: 20, type: "currency"});
+        }
+        log(`纳贤：${target}`);
+        showRewardModal(rewards);
+        updateUI();
+    }
+    function openTreasureModal() { document.getElementById('treasure-modal').style.display = 'flex'; }
+    function spinWheel(count) {
+        const cost = 500 * count;
+        if (gameState.yuanbao < cost) { alert("元宝不足"); return; }
+        gameState.yuanbao -= cost;
+        gameState.spendTotal += cost;
+        gameState.treasureCount += count;
+        let rewards = [];
+        for (let i = 0; i < count; i++) {
+            const rand = Math.random();
+            if (rand < 0.01) { rewards.push({name: "传说皮肤", quantity: 1, type: "skin"}); addSkin("传说皮肤"); }
+            else if (rand < 0.05) { gameState.baoyu += 5; rewards.push({name: "宝玉", quantity: 5, type: "currency"}); }
+            else { const qty = Math.floor(Math.random() * 100) + 50; gameState.yuanbao += qty; rewards.push({name: "元宝", quantity: qty, type: "currency"}); }
+        }
+        log(`夺宝 x${count} 次`);
+        showRewardModal(rewards);
+        updateUI();
+    }
+    function openBox(type) {
+        let cost = type === 'legend' ? 200 : type === 'general' ? 1000 : type === 'epic' ? 5000 : 10000;
+        if (gameState.yuanbao < cost) { alert("元宝不足"); return; }
+        gameState.yuanbao -= cost;
+        gameState.spendTotal += cost;
+        let rewards = [];
+        const rand = Math.random();
+        // 宝玉概率 0.0001%
+        if (rand < 0.000001) {
+            gameState.baoyu += 1;
+            rewards.push({name: "宝玉", quantity: 1, type: "currency"});
+            log("🎉🎉🎉 恭喜获得宝玉！(0.0001% 概率)");
+        } else if (rand < 0.00001) {
+            const generals = ALL_GENERALS.filter(g => g.quality === 'SSS');
+            const g = generals[Math.floor(Math.random() * generals.length)];
+            rewards.push({name: g.name, quantity: 1, type: "general"});
+            addGeneral(g.name);
+        } else {
+            addItem("将符", 10);
+            rewards.push({name: "将符", quantity: 10, type: "currency"});
+        }
+        log(`开启${type}礼盒`);
+        showRewardModal(rewards);
+        updateUI();
+    }
+    function doRecruit(count) {
+        const cost = 300 * count;
+        if (gameState.yuanbao < cost) { alert("元宝不足"); return; }
+        gameState.yuanbao -= cost;
+        gameState.spendTotal += cost;
+        gameState.recruitCount += count;
+        let rewards = [];
+        for (let i = 0; i < count; i++) {
+            if (Math.random() < 0.05) {
+                const generals = ALL_GENERALS.filter(g => g.quality === 'A');
+                const g = generals[Math.floor(Math.random() * generals.length)];
+                rewards.push({name: g.name, quantity: 1, type: "general"});
+                addGeneral(g.name);
+            } else {
+                const qty = Math.floor(Math.random() * 10) + 5;
+                addItem("将符", qty);
+                rewards.push({name: "将符", quantity: qty, type: "currency"});
+            }
+        }
+        log(`招募 x${count} 次`);
+        showRewardModal(rewards);
+        updateUI();
+    }
+    function openSkinPack(count) {
+        const cost = 500 * count;
+        if (gameState.yuanbao < cost) { alert("元宝不足"); return; }
+        if ((gameState.items['皮肤包'] || 0) < count) { alert("皮肤包不足"); return; }
+        gameState.yuanbao -= cost;
+        gameState.spendTotal += cost;
+        gameState.items['皮肤包'] -= count;
+        let rewards = [];
+        for (let i = 0; i < count; i++) {
+            rewards.push({name: "随机皮肤", quantity: 1, type: "skin"});
+            addSkin("随机皮肤");
+        }
+        log(`开启皮肤包 x${count}`);
+        showRewardModal(rewards);
+        updateUI();
+    }
+    function buyGeneral(name, price) {
+        if (gameState.ownedGenerals.includes(name)) { alert("已拥有"); return; }
+        if (gameState.yuanbao < price) { alert("元宝不足"); return; }
+        let finalPrice = gameState.coupons > 0 ? Math.floor(price * 0.8) : price;
+        if (gameState.coupons > 0) gameState.coupons--;
+        gameState.yuanbao -= finalPrice;
+        gameState.spendTotal += finalPrice;
+        addGeneral(name);
+        log(`购买：${name}`);
+        showRewardModal([{name: name, quantity: 1, type: "general"}]);
+        updateUI();
+    }
+    function exchangeGeneral(name, cost) {
+        if (gameState.ownedGenerals.includes(name)) { alert("已拥有"); return; }
+        if (gameState.baoyu < cost) { alert("宝玉不足"); return; }
+        gameState.baoyu -= cost;
+        addGeneral(name);
+        log(`兑换：${name}`);
+        showRewardModal([{name: name, quantity: 1, type: "general"}]);
+        updateUI();
+    }
+    function addGeneral(name) { if (!gameState.ownedGenerals.includes(name)) gameState.ownedGenerals.push(name); }
+    function addSkin(name) { if (!gameState.ownedSkins.includes(name)) gameState.ownedSkins.push(name); }
+    function doWumiao(count) {
+        const tokenCost = 10 * count;
+        const currentTokens = gameState.items['武庙令'] || 0;
+        if (currentTokens < tokenCost) { alert("武庙令不足"); return; }
+        gameState.items['武庙令'] -= tokenCost;
+        let rewards = [];
+        const wumiaoGenerals = ["武关羽","武诸葛亮","武陆抗","武陆逊","武皇甫嵩"];
+        for (let i = 0; i < count; i++) {
+            const g = wumiaoGenerals[Math.floor(Math.random() * wumiaoGenerals.length)];
+            rewards.push({name: g, quantity: 1, type: "general"});
+            addGeneral(g);
+        }
+        log(`武庙祭祀 x${count} 次`);
+        showRewardModal(rewards);
+        updateUI();
+    }
+    function filterGenerals(type, value) {
+        const content = document.getElementById('general-content');
+        if (!content) return;
+        let html = '';
+        ALL_GENERALS.forEach(g => {
+            let show = true;
+            if (type === 'quality' && value !== '全部') show = g.quality === value;
+            else if (type === 'faction' && value !== '全部') show = g.faction === value;
+            else if (type === 'owned') {
+                if (value === 'true') show = gameState.ownedGenerals.includes(g.name);
+                else if (value === 'false') show = !gameState.ownedGenerals.includes(g.name);
+            }
+            else if (type === 'gender' && value !== 'all') show = g.gender === value;
+            if (show) {
+                const owned = gameState.ownedGenerals.includes(g.name);
+                html += `<div class="card ${owned ? 'owned' : ''} ${g.quality.toLowerCase()}"><div class="card-rank ${g.quality.toLowerCase()}">${g.quality}</div><div class="card-name">${g.name}</div><div class="card-type">${g.faction}·${g.gender}</div></div>`;
+            }
+        });
+        content.innerHTML = html;
+    }
+
+    // ================= 弹窗系统 - 点击任意位置关闭 =================
+    function showRewardModal(rewards) {
+        const modal = document.getElementById('reward-modal');
+        const grid = document.getElementById('reward-grid');
+        grid.innerHTML = '';
+        rewards.forEach(r => {
+            let className = 'reward-item';
+            if (r.type === 'general') {
+                const g = ALL_GENERALS.find(x => x.name === r.name);
+                if (g && g.quality === 'SSS') className += ' legendary';
+                else if (g && g.quality === 'SS') className += ' epic';
+            }
+            grid.innerHTML += `
+                <div class="${className}">
+                    <div class="reward-name">${r.name}</div>
+                    <div class="reward-type">${r.type === 'general' ? '武将' : r.type === 'skin' ? '皮肤' : '道具'}</div>
+                    <div class="reward-quantity">x${r.quantity}</div>
+                </div>
+            `;
+        });
+        modal.style.display = 'flex';
+    }
+
+    // 核心：点击任意位置关闭弹窗
+    function closeAnyModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+
+    function showSettlement() {
+        const modal = document.getElementById('settlement-modal');
+        const minutes = Math.floor((Date.now() - gameState.startTime) / 60000);
+        const rate = ((gameState.ownedGenerals.length / ALL_GENERALS.length) * 100).toFixed(2);
+        const shuai = gameState.ownedGenerals.length * 10 + Math.floor(gameState.rechargeTotal / 10);
+        let luck = "正常";
+        const blessGot = gameState.ownedGenerals.filter(g => ALL_GENERALS.find(x => x.name === g && x.quality === 'SSS')).length;
+        if (gameState.blessCount > 0 && blessGot > 0) luck = "🌟 欧皇";
+        else if (gameState.blessCount > 500 && blessGot === 0) luck = "💀 非酋";
+
+        document.getElementById('settle-recharge').textContent = formatNumber(gameState.rechargeTotal);
+        document.getElementById('settle-recharge-yb').textContent = formatNumber(gameState.rechargeYB);
+        document.getElementById('settle-spend').textContent = formatNumber(gameState.spendTotal);
+        document.getElementById('settle-time').textContent = minutes + " 分钟";
+        document.getElementById('settle-generals').textContent = gameState.ownedGenerals.length;
+        document.getElementById('settle-skins').textContent = gameState.ownedSkins.length;
+        document.getElementById('settle-rate').textContent = rate + "%";
+        document.getElementById('settle-rank').textContent = document.getElementById('res-rank').textContent;
+        document.getElementById('settle-shuai').textContent = formatNumber(shuai);
+        document.getElementById('settle-luck').textContent = luck;
+        document.getElementById('settle-bless').textContent = gameState.blessCount;
+        document.getElementById('settle-naxian').textContent = gameState.naxianCount;
+        document.getElementById('settle-baoyu').textContent = formatNumber(gameState.baoyu);
+        modal.style.display = 'flex';
+    }
+
+    // 初始化
+    init();
+</script>
+</body>
+</html>
